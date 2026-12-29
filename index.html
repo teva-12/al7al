@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحل</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--ink:#12302b;--card:#fff;--accent:#0f6b5c;--mark:#f2b134;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f1c;--ink:#e6f0ed;--card:#182e2a;--accent:#4fc3ac;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.8 'Readex Pro',Tahoma,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
+h1,h2{font-weight:700;line-height:1.4}
+button{font:500 1rem 'Readex Pro',Tahoma,sans-serif;display:block;width:100%;margin:.6rem 0;padding:.8rem 1rem;text-align:right;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:.6rem;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent)}
+progress{width:100%;accent-color:var(--mark)}
+li{margin-bottom:.5rem}
+.note{font-size:.85rem;opacity:.8}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+const causes={
+ escape:{name:"الهروب من إحساس (ملل، قلق، مهمة تقيلة)",book:"Indistractable — Nir Eyal",steps:["قبل ما تفتح الموبايل اكتب الإحساس في كلمة","استنى 10 دقايق، ولو لسه عايز افتح","قسّم المهمة التقيلة لأول خطوة مدتها 5 دقايق"]},
+ env:{name:"البيئة: المشتت قريب وسهل",book:"Atomic Habits — James Clear",steps:["الموبايل في أوضة تانية وقت الشغل","امسح اختصارات التطبيقات المشتتة واعمل logout","جهز أدوات شغلك قدامك من قبلها"]},
+ goal:{name:"مفيش هدف واضح ولا وقت محمي",book:"Deep Work — Cal Newport",steps:["اكتب مهمة واحدة مهمة قبل ما تنام","اعمل جلسة تركيز 25 دقيقة في ميعاد ثابت","سجل عدد الجلسات كل يوم"]},
+ intent:{name:"استخدام من غير قصد",book:"Digital Minimalism — Cal Newport",steps:["حدد ليه محتاج كل تطبيق، واللي ملوش سبب امسحه","حدد ميعادين بس للسوشيال","اختار نشاط بديل تحبه بعيد عن الشاشة"]}
+};
+const freq=["نادرًا","أحيانًا","كتير","تقريبًا دايمًا"];
+const qs=[
+ ["escape","بفتح الموبايل لما المهمة تبقى صعبة أو مملة"],
+ ["escape","لما أكون متضايق أو قلقان بهرب للسكرول"],
+ ["env","الموبايل بيبقى جنبي وأنا بذاكر أو بشتغل"],
+ ["env","الإشعارات بتقطعني"],
+ ["goal","ببدأ يومي وأنا مش عارف هعمل إيه"],
+ ["goal","بقعد أشتغل من غير وقت محدد للبداية والنهاية"],
+ ["intent","بفتح تطبيق من غير ما أكون عايز حاجة معينة"],
+ ["intent","بدخل 5 دقايق وبقعد ساعة"],
+ ["size","التشتت بيضيع مني يومي"],
+ ["size","التشتت بيأثر على دراستي أو شغلي أو نومي"]
+];
+let i=0,ans=[];
+const app=document.getElementById("app");
+const load=()=>{try{return JSON.parse(localStorage.getItem("al7al"))}catch(e){return null}};
+function start(){
+ const old=load();
+ app.innerHTML=`<h1>يومك بيروح فين؟</h1><p>10 أسئلة عن آخر أسبوع. هنحدد حجم المشكلة وأقوى سبب ليها، وتاخد خطة على قده.</p>
+ ${old?`<p>آخر مرة (${old.date}): حجم المشكلة ${old.size}%</p>`:""}<button id="go">ابدأ الأسئلة</button>`;
+ document.getElementById("go").onclick=()=>{i=0;ans=[];ask()};
+}
+function ask(){
+ app.innerHTML=`<progress max="${qs.length}" value="${i}"></progress><h2>${qs[i][1]}</h2>`;
+ freq.forEach((t,v)=>{const b=document.createElement("button");b.textContent=t;
+  b.onclick=()=>{ans.push(v);++i<qs.length?ask():result()};app.appendChild(b)});
+}
+function result(){
+ const score={};qs.forEach(([k],n)=>score[k]=(score[k]||0)+ans[n]);
+ const size=Math.round(ans.reduce((a,b)=>a+b,0)/(qs.length*3)*100);
+ const top=Object.keys(causes).sort((a,b)=>score[b]-score[a])[0];
+ const c=causes[top],old=load();
+ try{localStorage.setItem("al7al",JSON.stringify({size,top,date:new Date().toLocaleDateString("ar-EG")}))}catch(e){}
+ const head=score[top]===0?`<h2>مفيش سبب واضح للتشتت من إجاباتك</h2>`:
+ `<h2>أقوى سبب: ${c.name}</h2><p>خطتك لمدة أسبوع، من فكرة كتاب ${c.book}:</p><ol>${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+ app.innerHTML=`<h1>حجم المشكلة ${size}%</h1>${old?`<p>المرة اللي فاتت كانت ${old.size}%</p>`:""}${head}
+ <p>ارجع بعد 7 أيام وجاوب تاني عشان تعرف الحل اشتغل ولا لأ.</p>
+ <p class="note">ده مش تشخيص طبي. لو المشكلة من زمان ومأثرة على حياتك كلها، اتكلم مع مختص.</p><button id="again">ارجع للبداية</button>`;
+ document.getElementById("again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
