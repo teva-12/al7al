@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحل - شات</title>
+<style>
+:root{color-scheme:light dark}
+body{font:18px/1.8 Tahoma,sans-serif;max-width:34rem;margin:auto;padding:1rem}
+#log p{white-space:pre-wrap;border:1px solid #8886;border-radius:.6rem;padding:.5rem .8rem}
+#log p.user{border-color:#0f6b5c;margin-right:3rem}
+form{display:flex;gap:.5rem}input{flex:1}input,button{font:inherit;padding:.5rem}
+small{display:block;margin-top:1rem}
+</style>
+</head>
+<body>
+<a href="index.html">التشخيص السريع</a>
+<h1>احكيلي</h1>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="t" aria-label="رسالتك" autocomplete="off" required><button>ابعت</button></form>
+<small>الموديل مش دكتور. لو حاسس إنك ممكن تأذي نفسك، كلم حد قريب منك واتصل بالإسعاف 123.</small>
+<script>
+const history=[],log=document.getElementById("log"),t=document.getElementById("t"),btn=document.querySelector("button");
+function add(role,text){const p=document.createElement("p");p.className=role;p.textContent=text;log.appendChild(p);p.scrollIntoView();return p}
+add("assistant","آخر مرة اتشتت فيها، كنت بتعمل إيه قبلها؟");
+history.push({role:"assistant",content:log.textContent});
+document.getElementById("f").onsubmit=async e=>{
+ e.preventDefault();const text=t.value.trim();if(!text)return;
+ history.push({role:"user",content:text});add("user",text);t.value="";btn.disabled=true;
+ const p=add("assistant","بفكر...");
+ try{
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(history)});
+  if(!r.ok)throw 0;
+  const {reply}=await r.json();p.textContent=reply;history.push({role:"assistant",content:reply});
+ }catch{history.pop();t.value=text;p.textContent="الموديل مش بيرد. اتأكد إن Ollama شغال وإنك عملت ollama create."}
+ btn.disabled=false;t.focus();
+};
+</script>
+</body>
+</html>

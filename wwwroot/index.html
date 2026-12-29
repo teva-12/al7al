@@ -44,7 +44,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem("al7al"))}catch(e){re
 function start(){
  const old=load();
  app.innerHTML=`<h1>يومك بيروح فين؟</h1><p>10 أسئلة عن آخر أسبوع. هنحدد حجم المشكلة وأقوى سبب ليها، وتاخد خطة على قده.</p>
- ${old?`<p>آخر مرة (${old.date}): حجم المشكلة ${old.size}%</p>`:""}<button id="go">ابدأ الأسئلة</button>`;
+ ${old?`<p>آخر مرة (${old.date}): حجم المشكلة ${old.size}%</p>`:""}<button id="go">ابدأ الأسئلة</button><p><a href="chat.html">أو احكي للموديل بكلامك</a></p>`;
  document.getElementById("go").onclick=()=>{i=0;ans=[];ask()};
 }
 function ask(){
