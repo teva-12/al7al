@@ -2,7 +2,10 @@
 
 مساعد محلي بيشخص سبب التشتت ويديك خطة أسبوع على قده.
 
-## التشغيل
+## تجربة سريعة (من غير .NET)
+نزل الملفات (Code ← Download ZIP) وفكها. في Chrome: `chrome://extensions` ← Developer mode ← Load unpacked ← فولدر `extension`. دوس على أيقونة al7al واختار.
+
+## التشغيل الكامل بالشات
 1. اعمل مفتاح مجاني من console.groq.com/keys وحطه في ملف `groq.key`.
 2. `dotnet run` وافتح http://localhost:5000/chat.html
 3. في Chrome: `chrome://extensions` ← Developer mode ← Load unpacked ← فولدر `extension`.

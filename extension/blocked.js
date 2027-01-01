@@ -2,7 +2,17 @@ const site = new URLSearchParams(location.search).get("site");
 const $ = id => document.getElementById(id);
 const count = key => chrome.runtime.sendMessage({ al7al: "count", key, site });
 
-chrome.storage.local.get("plan").then(({ plan }) => {
+chrome.storage.local.get(["plan", "lock"]).then(({ plan, lock }) => {
+  if (lock?.until > Date.now() && lock.sites.includes(site)) {
+    $("task").textContent = lock.tip;
+    $("label").textContent = "";
+    $("open").hidden = true;
+    const end = document.createElement("p");
+    end.textContent = "مقفول لحد " + new Date(lock.until).toLocaleString("ar-EG");
+    document.body.append(end);
+    count("stopped");
+    return;
+  }
   if (!plan?.sites.includes(site)) return;
   $("task").textContent = plan.task;
   count("stopped");
