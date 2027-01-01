@@ -1,10 +1,11 @@
 const $ = id => document.getElementById(id);
 if (typeof FORM_URL !== "undefined" && FORM_URL) { $("form").href = FORM_URL; $("form").hidden = false; }
 async function show() {
-  const { lock, days = {} } = await chrome.storage.local.get(["lock", "days"]);
+  const { locks = {}, days = {} } = await chrome.storage.local.get(["locks", "days"]);
   $("score").textContent = `انتصارات النهارده: ${days[new Date().toDateString()] || 0}`;
-  $("status").textContent = lock?.until > Date.now()
-    ? `🔒 ${lock.sites.join("، ")} لحد ${new Date(lock.until).toLocaleString("ar-EG")}` : "";
+  $("status").textContent = Object.entries(locks).filter(([, l]) => l.until > Date.now())
+    .map(([site, l]) => `🔒 ${site} لحد ${new Date(l.until).toLocaleString("ar-EG")}`).join("\n");
+  $("status").style.whiteSpace = "pre-line";
 }
 show();
 let sure = false;

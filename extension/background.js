@@ -1,11 +1,17 @@
-const clean = s => String(s).toLowerCase().replace(/^https?:\/\/|^www\.|\/.*$/g, "");
+const clean = s => String(s).toLowerCase().replace(/^(https?:\/\/)?(www\.)?|\/.*$/g, "");
 const valid = list => [...new Set((list || []).map(clean))].filter(s => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s)).slice(0, 20);
 
 async function blockedSites() {
-  const { plan, lock, passes = {} } = await chrome.storage.local.get(["plan", "lock", "passes"]);
-  const locked = lock?.until > Date.now() ? lock.sites : [];
+  const { plan, passes = {} } = await chrome.storage.local.get(["plan", "passes"]);
+  const locked = Object.keys(await activeLocks());
   const soft = (plan?.sites || []).filter(s => !(passes[s] > Date.now()));
   return [...new Set([...locked, ...soft])];
+}
+// قفل مستقل لكل موقع، عشان مدة موقع ما تتفرضش على غيره
+async function activeLocks() {
+  const { locks = {}, lock } = await chrome.storage.local.get(["locks", "lock"]);
+  for (const s of lock?.sites || []) locks[s] ??= lock; // ترقية من النسخة القديمة
+  return Object.fromEntries(Object.entries(locks).filter(([, l]) => l.until > Date.now()));
 }
 const page = site => "/blocked.html?site=" + site;
 
@@ -32,18 +38,22 @@ async function guard(tab, url) {
 const guardAll = async () => { for (const t of await chrome.tabs.query({})) await guard(t.id, t.url); };
 
 async function handle(msg) {
-  const { stats = { stopped: 0, back: 0, opened: 0 }, passes = {}, lock } =
-    await chrome.storage.local.get(["stats", "passes", "lock"]);
+  const { stats = { stopped: 0, back: 0, opened: 0 }, passes = {} } =
+    await chrome.storage.local.get(["stats", "passes"]);
   if (msg.al7al === "plan") {
     const wait = Math.min(60, Math.max(5, Number(msg.plan.wait) || 10));
     await chrome.storage.local.set({ plan: { sites: valid(msg.plan.sites), wait, task: String(msg.plan.task || "") }, passes: {} });
     await apply(); await guardAll();
   } else if (msg.al7al === "lock") {
-    // القفل الشغال يزيد بس، ما يقلش
-    const active = lock?.until > Date.now() ? lock : { sites: [], until: 0 };
-    const until = Math.max(active.until, Date.now() + Math.min(720, Math.max(1, Number(msg.hours))) * 3600000);
-    await chrome.storage.local.set({ lock: { sites: valid([...active.sites, ...msg.sites]), until, tip: msg.tip, task: String(msg.task || "") } });
-    chrome.alarms.create("unlock", { when: until + 1000 });
+    const locks = await activeLocks();
+    const until = Date.now() + Math.min(720, Math.max(1, Number(msg.hours) || 1)) * 3600000;
+    for (const site of valid(msg.sites)) {
+      // القفل الشغال يطول بس، ما يقصرش
+      if (!(locks[site]?.until >= until)) locks[site] = { until, tip: String(msg.tip || ""), task: String(msg.task || "") };
+      chrome.alarms.create("unlock-" + site, { when: locks[site].until + 1000 });
+    }
+    await chrome.storage.local.set({ locks });
+    await chrome.storage.local.remove("lock");
     await apply(); await guardAll();
   } else if (msg.al7al === "count") {
     stats[msg.key] = (stats[msg.key] || 0) + 1;
@@ -63,6 +73,16 @@ async function handle(msg) {
   return stats;
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, reply) => { handle(msg).then(reply); return true; });
-chrome.alarms.onAlarm.addListener(async () => { await apply(); await guardAll(); });
-chrome.tabs.onUpdated.addListener((id, change) => guard(id, change.url));
+// طابور: رسالتين في نفس اللحظة ما يمسحوش بعض
+let queue = Promise.resolve();
+const serial = job => (queue = queue.then(job, job));
+const refresh = () => serial(async () => { await apply(); await guardAll(); });
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  serial(() => handle(msg)).then(reply, e => { console.error(e); reply(null); });
+  return true;
+});
+chrome.alarms.onAlarm.addListener(refresh);
+chrome.runtime.onStartup.addListener(refresh);
+chrome.runtime.onInstalled.addListener(refresh);
+chrome.tabs.onUpdated.addListener((id, change) => { guard(id, change.url).catch(console.error); });

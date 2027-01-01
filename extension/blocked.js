@@ -2,8 +2,9 @@ const site = new URLSearchParams(location.search).get("site");
 const $ = id => document.getElementById(id);
 const count = key => chrome.runtime.sendMessage({ al7al: "count", key, site });
 
-chrome.storage.local.get(["plan", "lock"]).then(({ plan, lock }) => {
-  const locked = lock?.until > Date.now() && lock.sites.includes(site);
+chrome.storage.local.get(["plan", "locks", "lock"]).then(({ plan, locks = {}, lock: old }) => {
+  const lock = locks[site] || (old?.sites.includes(site) ? old : null);
+  const locked = lock?.until > Date.now();
   if (!locked && !plan?.sites.includes(site)) return;
   $("task").textContent = (locked ? lock.task : plan.task) || "إنت كنت ناوي تعمل إيه؟";
   count("stopped");
