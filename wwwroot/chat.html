@@ -15,6 +15,7 @@ small{display:block;margin-top:1rem}
 <body>
 <a href="index.html">التشخيص السريع</a>
 <h1>احكيلي</h1>
+<button id="new" type="button">محادثة جديدة</button>
 <div id="log" aria-live="polite"></div>
 <form id="f"><input id="t" aria-label="رسالتك" autocomplete="off" required><button>ابعت</button></form>
 <button id="stats" type="button">ابعت أرقامي للموديل</button>
@@ -22,8 +23,11 @@ small{display:block;margin-top:1rem}
 <script>
 const history=[],form=document.getElementById("f"),log=document.getElementById("log"),t=document.getElementById("t"),btn=document.querySelector("#f button");
 function add(role,text){const p=document.createElement("p");p.className=role;p.textContent=text;log.appendChild(p);p.scrollIntoView();return p}
-add("assistant","آخر مرة اتشتت فيها، كنت بتعمل إيه قبلها؟");
-history.push({role:"assistant",content:log.textContent});
+const save=()=>{try{localStorage.setItem("al7al-chat",JSON.stringify(history))}catch{}};
+let old=[];try{old=JSON.parse(localStorage.getItem("al7al-chat"))||[]}catch{}
+if(!old.length)old=[{role:"assistant",content:"آخر مرة اتشتت فيها، كنت بتعمل إيه قبلها؟"}];
+for(const m of old){history.push(m);const p=add(m.role,m.content);if(m.role==="assistant")show(p,m.content)}
+document.getElementById("new").onclick=()=>{try{localStorage.removeItem("al7al-chat")}catch{}location.reload()};
 document.getElementById("f").onsubmit=async e=>{
  e.preventDefault();const text=t.value.trim();if(!text)return;
  history.push({role:"user",content:text});add("user",text);t.value="";btn.disabled=true;
@@ -31,7 +35,7 @@ document.getElementById("f").onsubmit=async e=>{
  try{
   const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(history)});
   if(!r.ok)throw 0;
-  const {reply}=await r.json();history.push({role:"assistant",content:reply});show(p,reply);
+  const {reply}=await r.json();history.push({role:"assistant",content:reply});save();show(p,reply);
  }catch{history.pop();t.value=text;p.textContent="الموديل مش بيرد. اتأكد من المفتاح في groq.key والنت، أو استنى دقيقة."}
  btn.disabled=false;t.focus();
 };
