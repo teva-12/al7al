@@ -1,7 +1,7 @@
 {
  "manifest_version": 3,
  "name": "al7al",
- "version": "0.5",
+ "version": "0.6",
  "permissions": [
   "declarativeNetRequest",
   "storage",
@@ -35,6 +35,17 @@
  ],
  "action": {
   "default_popup": "popup.html",
-  "default_title": "al7al"
+  "default_title": "al7al",
+  "default_icon": {
+   "16": "icons/16.png",
+   "48": "icons/48.png",
+   "128": "icons/128.png"
+  }
+ },
+ "description": "اقفل المواقع المشتتة، وابدأ شغلك بخطوة 5 دقايق.",
+ "icons": {
+  "16": "icons/16.png",
+  "48": "icons/48.png",
+  "128": "icons/128.png"
  }
 }
