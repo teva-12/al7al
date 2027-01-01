@@ -41,3 +41,8 @@ $("start").onclick = () => {
 };
 $("back").onclick = async () => { await count("back"); $("back").textContent = "برافو، اقفل التاب"; $("back").disabled = true; };
 $("open").onclick = async () => { await count("opened"); location.href = "https://" + site; };
+
+chrome.storage.local.get("exp").then(({ exp }) => {
+  const tips = ["ابدأ بـ 5 دقايق بس من المهمة", "الموبايل في أوضة تانية وإنت شغال", "اكتب مهمة واحدة وحدد ميعادها", "اعمل بديل بتحبه: مشي، قراية، مكالمة"];
+  if (exp) $("end").before(Object.assign(document.createElement("p"), { textContent: "تجربة الأسبوع: " + tips[exp.m] }));
+});
