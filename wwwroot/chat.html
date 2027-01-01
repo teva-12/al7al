@@ -45,13 +45,14 @@ function show(p,reply){
  if(!m)return;
  try{const plan=JSON.parse(m[1]),b=document.createElement("button");
   b.textContent="طبق على جهازي: "+plan.sites.join("، ");
-  b.onclick=()=>{window.postMessage({al7al:"plan",plan},location.origin);b.textContent="اتبعتت للإضافة (لازم تكون متثبتة)"};
+  b.onclick=()=>{try{localStorage.setItem("al7al-plan",m[1])}catch{};window.postMessage({al7al:"plan",plan},location.origin);b.textContent="اتبعتت للإضافة (لازم تكون متثبتة)"};
   p.after(b)}catch{}
 }
 document.getElementById("stats").onclick=()=>window.postMessage({al7al:"stats"},location.origin);
 addEventListener("message",e=>{
  if(e.source!==window||e.data?.al7al!=="result")return;
- const s=e.data.stats;t.value=`أرقامي: وقفتني ${s.stopped} مرة، رجعت للشغل ${s.back}، فتحت برضه ${s.opened}`;form.requestSubmit();
+ const s=e.data.stats;let plan="";try{plan=localStorage.getItem("al7al-plan")||""}catch{}
+ t.value=`أرقامي: وقفتني ${s.stopped} مرة، رجعت للشغل ${s.back}، فتحت برضه ${s.opened}`+(plan?`. دي خطتي الحالية: ${plan.replace(/[{}"]/g," ")}. متسألش من الأول، علق على الأرقام وعدل حاجة واحدة بس.`:"");form.requestSubmit();
 });
 </script>
 </body>
