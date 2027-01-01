@@ -17,9 +17,10 @@ small{display:block;margin-top:1rem}
 <h1>احكيلي</h1>
 <div id="log" aria-live="polite"></div>
 <form id="f"><input id="t" aria-label="رسالتك" autocomplete="off" required><button>ابعت</button></form>
-<small>الموديل مش دكتور. لو حاسس إنك ممكن تأذي نفسك، كلم حد قريب منك واتصل بالإسعاف 123.</small>
+<button id="stats" type="button">ابعت أرقامي للموديل</button>
+<small>كلامك بيتبعت لخدمة Groq عشان يرد عليك. الموديل مش دكتور. لو حاسس إنك ممكن تأذي نفسك، كلم حد قريب منك واتصل بالإسعاف 123.</small>
 <script>
-const history=[],log=document.getElementById("log"),t=document.getElementById("t"),btn=document.querySelector("button");
+const history=[],form=document.getElementById("f"),log=document.getElementById("log"),t=document.getElementById("t"),btn=document.querySelector("#f button");
 function add(role,text){const p=document.createElement("p");p.className=role;p.textContent=text;log.appendChild(p);p.scrollIntoView();return p}
 add("assistant","آخر مرة اتشتت فيها، كنت بتعمل إيه قبلها؟");
 history.push({role:"assistant",content:log.textContent});
@@ -30,10 +31,24 @@ document.getElementById("f").onsubmit=async e=>{
  try{
   const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(history)});
   if(!r.ok)throw 0;
-  const {reply}=await r.json();p.textContent=reply;history.push({role:"assistant",content:reply});
- }catch{history.pop();t.value=text;p.textContent="الموديل مش بيرد. اتأكد إن Ollama شغال وإنك عملت ollama create."}
+  const {reply}=await r.json();history.push({role:"assistant",content:reply});show(p,reply);
+ }catch{history.pop();t.value=text;p.textContent="الموديل مش بيرد. اتأكد من المفتاح في groq.key والنت، أو استنى دقيقة."}
  btn.disabled=false;t.focus();
 };
+function show(p,reply){
+ const m=reply.match(/PLAN:\s*(\{.*\})/);
+ p.textContent=reply.replace(/PLAN:.*$/m,"").trim();
+ if(!m)return;
+ try{const plan=JSON.parse(m[1]),b=document.createElement("button");
+  b.textContent="طبق على جهازي: "+plan.sites.join("، ");
+  b.onclick=()=>{window.postMessage({al7al:"plan",plan},location.origin);b.textContent="اتبعتت للإضافة (لازم تكون متثبتة)"};
+  p.after(b)}catch{}
+}
+document.getElementById("stats").onclick=()=>window.postMessage({al7al:"stats"},location.origin);
+addEventListener("message",e=>{
+ if(e.source!==window||e.data?.al7al!=="result")return;
+ const s=e.data.stats;t.value=`أرقامي: وقفتني ${s.stopped} مرة، رجعت للشغل ${s.back}، فتحت برضه ${s.opened}`;form.requestSubmit();
+});
 </script>
 </body>
 </html>

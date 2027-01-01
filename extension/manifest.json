@@ -1,0 +1,6 @@
+{"manifest_version":3,"name":"al7al","version":"0.1",
+"permissions":["declarativeNetRequest","storage","alarms"],
+"host_permissions":["<all_urls>"],
+"background":{"service_worker":"background.js"},
+"content_scripts":[{"matches":["http://localhost/*"],"js":["bridge.js"]}],
+"web_accessible_resources":[{"resources":["blocked.html"],"matches":["<all_urls>"]}]}

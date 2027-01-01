@@ -1,25 +1,33 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
 var app = WebApplication.CreateBuilder(args).Build();
-var ollama = new HttpClient { BaseAddress = new Uri("http://localhost:11434"), Timeout = TimeSpan.FromMinutes(5) };
+var root = app.Environment.ContentRootPath;
+var key = Environment.GetEnvironmentVariable("GROQ_API_KEY")
+    ?? (File.Exists(Path.Combine(root, "groq.key")) ? File.ReadAllText(Path.Combine(root, "groq.key")) : "");
+var url = Environment.GetEnvironmentVariable("GROQ_URL") ?? "https://api.groq.com/openai/v1/chat/completions";
+var prompt = File.ReadAllText(Path.Combine(root, "prompt.txt"));
+var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key.Trim());
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapPost("/api/chat", async (Msg[] messages) =>
+app.MapPost("/api/chat", async (Msg[] history) =>
 {
+    var messages = history.Where(m => m.role is "user" or "assistant").TakeLast(20)
+        .Prepend(new Msg("system", prompt));
     try
     {
-        var res = await ollama.PostAsJsonAsync("/api/chat",
-            new { model = "al7al", messages, stream = false, think = false });
-        res.EnsureSuccessStatusCode();
+        var res = await http.PostAsJsonAsync(url, new { model = "openai/gpt-oss-120b", messages });
+        if (!res.IsSuccessStatusCode) return Results.Problem(statusCode: (int)res.StatusCode);
         var json = await res.Content.ReadFromJsonAsync<JsonElement>();
-        return Results.Ok(new { reply = json.GetProperty("message").GetProperty("content").GetString() });
+        return Results.Ok(new { reply = json.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() });
     }
     catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
     {
-        return Results.Problem("Ollama is not responding", statusCode: 502);
+        return Results.Problem(statusCode: 502);
     }
 });
 

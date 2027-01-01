@@ -3,27 +3,18 @@
 مساعد محلي بيشخص سبب التشتت ويديك خطة أسبوع على قده.
 
 ## التشغيل
-تحتاج [Ollama](https://ollama.com) و .NET SDK 9 أو أحدث.
+1. اعمل مفتاح مجاني من console.groq.com/keys وحطه في ملف `groq.key`.
+2. `dotnet run` وافتح http://localhost:5000/chat.html
+3. في Chrome: `chrome://extensions` ← Developer mode ← Load unpacked ← فولدر `extension`.
 
-```
-ollama create al7al -f Modelfile
-dotnet run
-```
-وافتح http://localhost:5000
+## الفكرة
+تحكي ← الموديل يحدد السبب ويكتب خطة ← الإضافة تطبقها ← أرقامك ترجع للموديل فيعدل الخطة.
 
-## المحتوى
-- `Modelfile`: الموديل (qwen3:4b + تعليمات الحل).
-- `Program.cs`: API بيوصل الواجهة بالموديل.
-- `wwwroot/index.html`: تشخيص سريع بـ 10 أسئلة.
-- `wwwroot/chat.html`: شات مع الموديل.
-
-المحادثة بتفضل على جهازك ومش بتتحفظ. ده مش تشخيص طبي.
+المحادثة بتتبعت لـ Groq. ده مش تشخيص طبي.
 
 ## الأفكار
 مستوحاة من Indistractable وAtomic Habits وDeep Work وDigital Minimalism (بصياغتنا).
 
 ## الخطوات الجاية
 1. تجربة على 5 أشخاص.
-2. متابعة أسبوعية.
-3. fine-tuning بمحادثات أصحابها موافقين.
-4. إضافة Chrome توقف المواقع المشتتة.
+2. تطبيق Android.
