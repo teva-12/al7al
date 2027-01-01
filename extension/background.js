@@ -42,11 +42,17 @@ async function handle(msg) {
     // القفل الشغال يزيد بس، ما يقلش
     const active = lock?.until > Date.now() ? lock : { sites: [], until: 0 };
     const until = Math.max(active.until, Date.now() + Math.min(720, Math.max(1, Number(msg.hours))) * 3600000);
-    await chrome.storage.local.set({ lock: { sites: valid([...active.sites, ...msg.sites]), until, tip: msg.tip } });
+    await chrome.storage.local.set({ lock: { sites: valid([...active.sites, ...msg.sites]), until, tip: msg.tip, task: String(msg.task || "") } });
     chrome.alarms.create("unlock", { when: until + 1000 });
     await apply(); await guardAll();
   } else if (msg.al7al === "count") {
-    stats[msg.key]++;
+    stats[msg.key] = (stats[msg.key] || 0) + 1;
+    if (msg.key === "wins") {
+      const { days = {} } = await chrome.storage.local.get("days");
+      const today = new Date().toDateString();
+      days[today] = (days[today] || 0) + 1;
+      await chrome.storage.local.set({ days });
+    }
     if (msg.key === "opened") {
       passes[msg.site] = Date.now() + 5 * 60000;
       chrome.alarms.create("restore-" + msg.site, { when: passes[msg.site] + 1000 });

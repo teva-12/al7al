@@ -1,0 +1,11 @@
+:root{--bg:#eef3f1;--card:#fff;--ink:#12302b;--accent:#0f6b5c;--mark:#f2b134;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f1c;--card:#182e2a;--ink:#e6f0ed;--accent:#4fc3ac;color-scheme:dark}}
+body{background:var(--bg);color:var(--ink);font:15px/1.8 Tahoma,sans-serif;margin:0;padding:1rem}
+.popup{width:18rem}.page{max-width:30rem;margin:10vh auto;text-align:center;font-size:20px}
+h1{margin:.2rem 0;color:var(--accent)}
+input[type=text],select,button{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.5rem;border-radius:.6rem;border:1px solid var(--accent);background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.main{background:var(--accent);color:var(--bg);font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}.chips label{background:var(--card);border-radius:1rem;padding:.1rem .7rem}
+#timer{font-size:4rem;color:var(--mark);font-variant-numeric:tabular-nums}
+#task{display:block;font-size:1.3em}
+[hidden]{display:none!important}
