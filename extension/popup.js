@@ -8,6 +8,19 @@ async function show() {
   $("status").style.whiteSpace = "pre-line";
 }
 show();
+async function week() {
+  const { days = {} } = await chrome.storage.local.get("days");
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const n = days[d.toDateString()] || 0;
+    const bar = document.createElement("i");
+    bar.style.height = 4 + Math.min(n, 8) * 5 + "px";
+    bar.title = `${d.toLocaleDateString("ar-EG", { weekday: "long" })}: ${n}`;
+    $("week").append(bar);
+  }
+}
+week();
+$("focus").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("focus.html") });
 let sure = false;
 $("go").onclick = async () => {
   const sites = [...document.querySelectorAll("input:checked")].map(i => i.value);
