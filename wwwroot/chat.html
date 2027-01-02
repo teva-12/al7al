@@ -10,6 +10,13 @@ body{font:18px/1.8 Tahoma,sans-serif;max-width:34rem;margin:auto;padding:1rem}
 #log p.user{border-color:#0f6b5c;margin-right:3rem}
 form{display:flex;gap:.5rem}input{flex:1}input,button{font:inherit;padding:.5rem}
 small{display:block;margin-top:1rem}
+:root{--bg:#eef3f1;--card:#fff;--ink:#12302b;--accent:#0f6b5c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f1c;--card:#182e2a;--ink:#e6f0ed;--accent:#4fc3ac;color-scheme:dark}}
+body{background:var(--bg);color:var(--ink)}
+#log p{background:var(--card);border:0;margin-left:3rem}
+#log p.user{background:var(--accent);color:var(--bg);margin-left:0}
+input,button{border:1px solid var(--accent);border-radius:.6rem;background:var(--card);color:var(--ink);cursor:pointer}
+a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -19,7 +26,7 @@ small{display:block;margin-top:1rem}
 <div id="log" aria-live="polite"></div>
 <form id="f"><input id="t" aria-label="رسالتك" autocomplete="off" required><button>ابعت</button></form>
 <button id="stats" type="button">ابعت أرقامي للموديل</button>
-<small>كلامك بيتبعت لخدمة Groq عشان يرد عليك. الموديل مش دكتور. لو حاسس إنك ممكن تأذي نفسك، كلم حد قريب منك واتصل بالإسعاف 123.</small>
+<small>كلامك بيتبعت لخدمة ذكاء اصطناعي خارجية عشان يرد عليك. الموديل مش دكتور. لو حاسس إنك ممكن تأذي نفسك، كلم حد قريب منك واتصل بالإسعاف 123.</small>
 <script>
 const history=[],form=document.getElementById("f"),log=document.getElementById("log"),t=document.getElementById("t"),btn=document.querySelector("#f button");
 function add(role,text){const p=document.createElement("p");p.className=role;p.textContent=text;log.appendChild(p);p.scrollIntoView();return p}
